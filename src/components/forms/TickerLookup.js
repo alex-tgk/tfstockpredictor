@@ -42,9 +42,10 @@ export default function TickerLookup({
             color={'primary'}
             type={'submit'}
           >
-            Refresh Stock Chart
+            Refresh
           </Button>
         </Grid>
+        {/**/}
       </Grid>
     </Form>
   ));

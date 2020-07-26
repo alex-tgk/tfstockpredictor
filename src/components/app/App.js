@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Header from '../header/header';
 import { StoreProvider } from '../../contexts/StoreProvider/StoreProvider';
 import { useObserver } from 'mobx-react-lite';
