@@ -63,7 +63,7 @@ export default function AutoCompleteSymbolPicker({
   }, [open]);
   return useObserver(() => (
     <Autocomplete
-      id="symbol"
+      id={'symbol'}
       style={{
         width: 300,
       }}
@@ -92,7 +92,7 @@ export default function AutoCompleteSymbolPicker({
               <React.Fragment>
                 {loading ?
                   <CircularProgress
-                    color="inherit"
+                    color={'inherit'}
                     size={20}
                   /> : null}
                 {params.InputProps.endAdornment}

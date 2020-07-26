@@ -1,22 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import Header from '../header/header';
 import { StoreProvider } from '../../contexts/StoreProvider/StoreProvider';
 import { useObserver } from 'mobx-react-lite';
-import CreateGlobalStore, { Pages } from '../../models/CreateGlobalStore';
-import MainPage from '../pages/MainPage';
-import { useStoreContext } from '../../contexts/StoreProvider/useStoreContext';
+import CreateGlobalStore from '../../models/CreateGlobalStore';
 import Container from '@material-ui/core/Container';
-
-/*
-const PageComponents = {
-  [Pages.Home]: ,
-};
-
-const CurrentPage = () => {
-  const state = useStoreContext();
-  return PageComponents[state.currentPage];
-};
-*/
+import CurrentPage from '../pages/CurrentPage';
 
 export default function App() {
   return useObserver(() => (
@@ -24,10 +12,11 @@ export default function App() {
       <Header
         style={{
           marginBottom: '25px',
+          zIndex: 0,
         }}
       />
       <Container fixed>
-        <MainPage />
+        <CurrentPage />
       </Container>
     </StoreProvider>
   ));

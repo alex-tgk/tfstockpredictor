@@ -15,7 +15,7 @@ const FinnHub = {
     return await response.json();
   },
   endpoints: {
-    candles: 'https://finnhub.io/api/v1/stock/tick?/stock/candle?symbol=AAPL&resolution=1&from=1572651390&to=1572910590',
+    candles: 'https://finnhub.io/api/v1/stock/tick?/stock/candle?',
     quote: 'https://finnhub.io/api/v1/quote?',
     tick: 'https://finnhub.io/api/v1/stock/tick?',
   },
