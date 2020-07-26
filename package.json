@@ -1,0 +1,64 @@
+{
+  "name": "tfstockpredictor",
+  "version": "1.0.0",
+  "description": "JavaScript tool using Tensor Flow to predict stock prices.",
+  "main": "index.js",
+  "scripts": {
+    "start": "webpack-dev-server --open --disable-host-check --host 0.0.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alex-tgk/tfstockpredictor.git"
+  },
+  "keywords": [
+    "tensorflow",
+    "javascript"
+  ],
+  "dependencies": {
+    "@babel/runtime": "^7.10.5",
+    "@material-ui/core": "^4.11.0",
+    "@material-ui/lab": "^4.0.0-alpha.56",
+    "alphavantage": "^2.0.1",
+    "babel-eslint": "^10.1.0",
+    "babel-runtime": "^6.26.0",
+    "chart.js": "^2.9.3",
+    "mobx": "^5.15.4",
+    "mobx-react-lite": "^2.0.7",
+    "moment": "^2.27.0",
+    "react": "^16.8.6",
+    "react-chartjs-2": "^2.9.0",
+    "react-dom": "^16.8.6",
+    "styled-components": "^5.1.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.10.5",
+    "@babel/plugin-transform-runtime": "^7.10.0",
+    "@babel/preset-env": "^7.10.0",
+    "@babel/preset-react": "^7.10.0",
+    "babel-loader": "^8.1.0",
+    "babel-plugin-module-resolver": "^4.0.0",
+    "babel-plugin-static-fs": "^3.0.0",
+    "babel-plugin-styled-components": "^1.10.7",
+    "css-loader": "^4.0.0",
+    "dotenv": "^8.2.0",
+    "eslint": "^6.8.0",
+    "eslint-config-react-app": "^5.2.1",
+    "eslint-plugin-flowtype": "^4.7.0",
+    "eslint-plugin-import": "^2.20.2",
+    "eslint-plugin-jsx-a11y": "^6.2.3",
+    "eslint-plugin-react": "^7.19.0",
+    "eslint-plugin-react-hooks": "^2.5.1",
+    "eslint-plugin-sort-keys-fix": "^1.1.0",
+    "html-webpack-plugin": "^4.3.0",
+    "style-loader": "^1.2.1",
+    "webpack": "^4.44.0",
+    "webpack-cli": "^3.3.12",
+    "webpack-dev-server": "^3.11.0"
+  },
+  "author": "Alex Carroll",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/alex-tgk/tfstockpredictor/issues"
+  },
+  "homepage": "https://github.com/alex-tgk/tfstockpredictor#readme"
+}
