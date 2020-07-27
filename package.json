@@ -4,7 +4,7 @@
   "description": "JavaScript tool using Tensor Flow to predict stock prices.",
   "main": "index.js",
   "scripts": {
-    "start": "webpack-dev-server --open --disable-host-check"
+    "start": "webpack-dev-server --open"
   },
   "repository": {
     "type": "git",
@@ -28,6 +28,7 @@
     "chart.js": "^2.9.3",
     "kaktana-react-lightweight-charts": "^1.1.2",
     "lightweight-charts": "^3.1.3",
+    "lodash": "^4.17.19",
     "mobx": "^5.15.4",
     "mobx-react-lite": "^2.0.7",
     "moment": "^2.27.0",

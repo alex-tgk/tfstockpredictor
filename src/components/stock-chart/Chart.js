@@ -1,46 +1,60 @@
 import React from 'react';
-import moment from 'moment';
-import { Line } from 'react-chartjs-2';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { GeneralizeDataSet, GetDims } from '../../utils/DataUtils';
+import { useStoreContext } from '../../contexts/StoreProvider/useStoreContext';
+import { GetMinMax } from '../../utils/MathUtils';
 
-export default function Chart({ data }) {
-  const priceValues = Object.keys(data.data).map((key) => data.data[key].low).reverse();
-  const dateValues = Object.keys(data.data).map((key) => moment(key).format('HH:mm')).reverse();
-  const lineOptions = {
-    backgroundColor: 'rgba(75,192,192,0.4)',
-    borderCapStyle: 'butt',
-    borderColor: 'rgba(75,192,192,1)',
-    borderDash: [],
-    borderDashOffset: 0.0,
-    borderJoinStyle: 'miter',
-    fill: false,
-    lineTension: 0.1,
-    pointBackgroundColor: '#fff',
-    pointBorderColor: 'rgba(75,192,192,1)',
-    pointBorderWidth: 1,
-    pointHitRadius: 10,
-    pointHoverBackgroundColor: 'rgba(75,192,192,1)',
-    pointHoverBorderColor: 'rgba(220,220,220,1)',
-    pointHoverBorderWidth: 2,
-    pointHoverRadius: 5,
-    pointRadius: 1,
-  };
+export default function Chart({
+  title = 'Chart',
+  xSeries,
+  ySeries,
+  chartVolume = false,
+}) {
+  const store = useStoreContext();
+  const dataSeries = GeneralizeDataSet(xSeries, ySeries).reverse();
+  const seriesCount = GetDims(dataSeries, 2);
+  const { min, max } = GetMinMax(ySeries);
+  const names = [
+    'open',
+    'high',
+    'low',
+    'close',
+  ];
   return (
-    <Line
-      data={{
-        datasets: [
-          {
-            ...lineOptions,
-            data: priceValues,
-            label: 'low',
-          },
-        ],
-        labels: dateValues,
-      }}
-      width={100}
-      height={250}
-      options={{
-        maintainAspectRatio: false,
-      }}
-    />
+    <div>
+      <LineChart
+        width={600}
+        height={300}
+        data={dataSeries}
+        margin={{
+          bottom: 5,
+          left: 20,
+          right: 30,
+          top: 5,
+        }}
+      >
+        <XAxis dataKey="x"  />
+        <YAxis
+          type="number"
+          domain={[min, max]}
+        />
+        <CartesianGrid strokeDasharray="3 3" />
+        <Tooltip />
+        <Legend />
+        {seriesCount.map((index) =>
+          (
+            <Line
+              animate={false}
+              dot={false}
+              key={index}
+              name={names[index]}
+              type={'monotone'}
+              dataKey={`y${index}`}
+              stroke={store.colors[index]}
+            />
+          )
+        )}
+      </LineChart>
+    </div>
   );
 }

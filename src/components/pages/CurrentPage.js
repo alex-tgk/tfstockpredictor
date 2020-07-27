@@ -16,6 +16,14 @@ const PageComponent = ({ currentPage }) => {
 
 export default function CurrentPage() {
   const state = useStoreContext();
+  if (!state.currentPage) {
+    const sessionValue = sessionStorage.getItem('currentPage');
+    if (sessionValue) {
+      state.currentPage = sessionValue;
+    } else {
+      state.setPage(Pages.Home);
+    }
+  }
   return useObserver(() => (
     <PageComponent currentPage={state.currentPage} />
   ));

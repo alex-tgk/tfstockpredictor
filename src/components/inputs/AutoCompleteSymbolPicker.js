@@ -4,6 +4,7 @@ import TextField from '@material-ui/core/TextField';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import { Autocomplete } from '@material-ui/lab';
 import { useObserver } from 'mobx-react-lite';
+import SymbolList from '../../../data/SymbolList';
 
 const throttle = (func, limit) => {
   let lastFunc;
@@ -35,8 +36,15 @@ export default function AutoCompleteSymbolPicker({
   const [options, setOptions] = useState([]);
   const [textValue, setTextValue] = useState('');
   const loading = open && options.length === 0;
+  const mappedSymbolList = SymbolList.map((x) => ({
+    name: x.Name,
+    value: x.Symbol,
+  }));
   const updateOptions = throttle(async () => {
-    if (!textValue) { return; }
+    if (!textValue) {
+      setOptions(mappedSymbolList);
+      return;
+    }
     const results = await StockData.getSymbols(textValue);
     const { bestMatches } = results;
     const newOptions = Object.keys(bestMatches)
@@ -74,7 +82,7 @@ export default function AutoCompleteSymbolPicker({
       onClose={() => {
         setOpen(false);
       }}
-      getOptionSelected={(option, value) => option.name === value.name}
+      getOptionSelected={(option, value) => option.value === value.value}
       getOptionLabel={(option) => option.name}
       options={options}
       loading={loading}

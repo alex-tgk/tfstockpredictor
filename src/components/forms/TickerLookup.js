@@ -61,19 +61,6 @@ export default function TickerLookup({
           item
           xs={2}
         />
-        <Grid
-          item
-          xs={12}
-        >
-          <Button
-            variant={'contained'}
-            color={'primary'}
-            type={'submit'}
-          >
-            Refresh
-          </Button>
-        </Grid>
-        {/**/}
       </Grid>
     </Form>
   ));

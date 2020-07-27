@@ -1,4 +1,5 @@
 import IntervalSelections from './IntervalSelections';
+import { ColorPallets, Pallets } from './ColorPalletes';
 
 export class Pages {
   static Home = 'Home';
@@ -7,15 +8,16 @@ export class Pages {
 
 export default function CreateGlobalStore() {
   return {
-    currentPage: Pages.Training,
+    colors: Pallets[ColorPallets.CoolPurple],
+    currentPage: null,
     currentTicker: {
       name: 'AAPL',
       value: 'AAPL',
     },
     intervalSetting: IntervalSelections.Intraday,
-    tickerGraph: {
-      name: 'AAPL',
-      value: 'AAPL',
+    setPage(page) {
+      this.currentPage = page;
+      sessionStorage.setItem('currentPage', page);
     },
   };
 }

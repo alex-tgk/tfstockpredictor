@@ -8,6 +8,7 @@ const alpha = alphavantage({
 });
 
 const StockData = {
+
   getCandleData({
     symbol,
     resolution = 1,
@@ -22,7 +23,12 @@ const StockData = {
     });
   },
   async getIntraday(symbol) {
-    return alpha.util.polish(await alpha.data.intraday(symbol, 'compact', 'json', '1min'));
+    if (sessionStorage.getItem(symbol)) {
+      return JSON.parse(sessionStorage.getItem(symbol));
+    }
+    const data = alpha.util.polish(await alpha.data.intraday(symbol, 'compact', 'json', '1min'));
+    sessionStorage.setItem(symbol, JSON.stringify(data));
+    return data;
   },
   getQuote(symbol) {
     return FinnHub.getQuote(symbol);
@@ -32,6 +38,10 @@ const StockData = {
   },
   async getTimeSeries(symbol, interval) {
     let result;
+    const queryName = `${symbol}-${interval}`;
+    if (sessionStorage.getItem(queryName)) {
+      return JSON.parse(sessionStorage.getItem(queryName));
+    }
     switch (interval) {
     case IntervalSelections.Intraday:
       result = await alpha.data.intraday(symbol, 'compact', 'json', '1min');
@@ -44,7 +54,9 @@ const StockData = {
       result = await alpha.data.weekly(symbol, 'json');
       break;
     }
-    return alpha.util.polish(result);
+    const finalResult = alpha.util.polish(result);
+    sessionStorage.setItem(queryName, JSON.stringify(finalResult));
+    return finalResult;
   },
   async getWeekly(symbol) {
     return alpha.util.polish(await alpha.data.weekly(symbol, 'compact', 'json', '1min'));
