@@ -3,12 +3,20 @@ import * as tfvis from '@tensorflow/tfjs-vis';
 import GetSymbolData from '../utils/GetSymbolData';
 import { NormalizeData } from '../../utils/DataUtils';
 import { GetRandomSymbols } from '../../utils/StockUtils';
+import { DeNormalizeTensor } from '../utils/TensorUtils';
+import { TrainModel } from '../ModelTools';
 
-const convertStockDataToTensor = (data) => {
+const convertStockDataToTensor = ({
+  data,
+  nPredictions = 1,
+  shuffle = true,
+}) => {
   return tf.tidy(() => {
-    tf.util.shuffle(data);
-    const inputs = data.map((set) => set.slice(0, 99).map((p) => p.y));
-    const labels = data.map((set) => set.slice(99, 100).map((p) => p.y));
+    if (shuffle) {
+      tf.util.shuffle(data);
+    }
+    const inputs = data.map((set) => set.slice(0, set.length - nPredictions).map((p) => p.y));
+    const labels = data.map((set) => set.slice(set.length - nPredictions, set.length).map((p) => p.y));
     /*
     Example stock history
     Company 1
@@ -55,22 +63,20 @@ const convertStockDataToTensor = (data) => {
   });
 };
 
-function DeNormalizeTensor(normalizedPredictions, labelMax, labelMin) {
-  return normalizedPredictions
-    .mul(labelMax.sub(labelMin))
-    .add(labelMin);
-}
-
 function testModel(model, rawInputData, tensorInputData, symbolNames) {
   // noinspection DuplicatedCode
   const {
-    labelMin, labelMax, inputs,
+    inputMin, inputMax, labelMin, labelMax, inputs,
   } = tensorInputData;
   /**
    * Make Predictions
    */
   const modelPredictions = tf.tidy(() => {
     const normalizedPredictions = model.predict(inputs);
+    console.log({
+      labelMax,
+      labelMin,
+    });
     return DeNormalizeTensor(normalizedPredictions, labelMax, labelMin).dataSync();
   });
   const originalValues = rawInputData.map((set) => set[set.length - 1].y);
@@ -92,38 +98,48 @@ function testModel(model, rawInputData, tensorInputData, symbolNames) {
   });
 }
 
-async function trainModel(model, inputs, labels, epochs = 50) {
-  // Prepare the model for training.
-  model.compile({
-    loss: tf.losses.meanSquaredError,
-    metrics: ['mse'],
-    optimizer: tf.train.adam(),
-  });
-  const batchSize = 32;
-  return await model.fit(inputs, labels, {
-    batchSize,
-    callbacks: tfvis.show.fitCallbacks(
-      {
-        name: 'Training Performance',
-      },
-      ['loss', 'mse'],
-      {
-        callbacks: ['onEpochEnd'],
-        height: 200,
-      }
-    ),
-    epochs,
-    shuffle: true,
-  });
+function GenerateModel({
+  logFn,
+  inputShape,
+}) {
+  const model = tf.sequential();
+  /**
+   * Adding Input Layer
+   */
+  logFn('Input layer...');
+  model.add(tf.layers.dense({
+    inputShape,
+    units: 100,
+  }));
+  /**
+   * Intermediate Layers
+   */
+  logFn('Intermediate layers...');
+  model.add(tf.layers.dense({
+    units: 150,
+  }));
+  model.add(tf.layers.dense({
+    units: 150,
+  }));
+  /*model.add(tf.layers.flatten());*/
+  /**
+   * Output Layer
+   */
+  logFn('Output layer...');
+  model.add(tf.layers.dense({
+    units: 1,
+  }));
+  return model;
 }
 
 export default async function Genesis({
-  symbols, iterations, logFn, interval,
+  symbols, iterations, logFn, interval, nPredictions = 1,
 }) {
   logFn('Grabbing symbol data...');
   const symbolData = await GetSymbolData({
     interval,
     symbols,
+    useCaching: true,
   });
   const normalizedSymbolData = symbolData.map((data) => NormalizeData(data));
   await tfvis.render.linechart(
@@ -140,41 +156,22 @@ export default async function Genesis({
       zoomToFit: true,
     }
   );
-  const tensorData = convertStockDataToTensor(symbolData);
+  const tensorData = convertStockDataToTensor({
+    data: symbolData,
+    nPredictions,
+  });
   const { inputs, labels } = tensorData;
-  const model = tf.sequential();
-  /**
-   * Adding Input Layer
-   */
-  logFn('Input layer...');
-  model.add(tf.layers.dense({
-    inputShape: [99],
-    units: 100,
-  }));
-  /**
-   * Intermediate Layers
-   */
-  logFn('Intermediate layers...');
-  model.add(tf.layers.dense({
-    units: 100,
-  }));
-  model.add(tf.layers.dense({
-    units: 100,
-  }));
-  /*model.add(tf.layers.flatten());*/
-  /**
-   * Output Layer
-   */
-  logFn('Output layer...');
-  model.add(tf.layers.dense({
-    units: 1,
-  }));
-  tfvis.show.modelSummary({
+  console.log(symbolData[0].length - nPredictions);
+  const model = GenerateModel({
+    inputShape: [symbolData[0].length - nPredictions],
+    logFn,
+  });
+  await tfvis.show.modelSummary({
     name: 'Model Summary',
   }, model);
   logFn('Training model...');
   // Train the model
-  await trainModel(model, inputs, labels, iterations);
+  await TrainModel(model, inputs, labels, iterations);
   logFn('Model is trained.');
   /**
    * Testing Phase
@@ -185,7 +182,10 @@ export default async function Genesis({
     interval,
     symbols: testSymbols,
   });
-  const testSymbolTensors = convertStockDataToTensor(testSymbolData);
+  const testSymbolTensors = convertStockDataToTensor({
+    data: testSymbolData,
+    shuffle: false,
+  });
   logFn('Testing model against sample data...');
   testModel(model, testSymbolData, testSymbolTensors, testSymbols);
   logFn('All testing complete!');

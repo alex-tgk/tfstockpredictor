@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Button from '@material-ui/core/Button';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import Chip from '@material-ui/core/Chip';
@@ -21,6 +21,9 @@ export default function TrainingPage() {
   const [selectedStocks, setSelectedStocks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [log, setLog] = useState([]);
+  const updateLog = useCallback((val) => {
+    setLog([...log, val]);
+  }, [log]);
   /**
    * Stock Selector Logic
    */
@@ -39,7 +42,7 @@ export default function TrainingPage() {
     try {
       RunStockModelTrainer({
         iterations,
-        logFn: (val) => setLog([...log, val]),
+        logFn: updateLog,
         model: StockTrainingModels.Genesis,
         symbolList: selectedStocks,
       }).then((r) => setLoading(false));
@@ -170,7 +173,9 @@ export default function TrainingPage() {
         item
         xs={12}
       >
-        Training...
+        <Typography>
+          Training...
+        </Typography>
         <CircularProgress
           color={'inherit'}
           size={20}
@@ -178,8 +183,9 @@ export default function TrainingPage() {
       </Grid>
       }
       {!!log &&
-        log.map((entry) => (
+        log.map((entry, index) => (
           <Typography
+            key={`entry-${index}`}
             gutterBottom
           >
             {entry}

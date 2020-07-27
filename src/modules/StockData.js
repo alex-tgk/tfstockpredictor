@@ -36,11 +36,14 @@ const StockData = {
   async getSymbols(keywords) {
     return alpha.util.polish(await alpha.data.search(keywords));
   },
-  async getTimeSeries(symbol, interval) {
+  async getTimeSeries(symbol, interval, useCaching = false) {
     let result;
-    const queryName = `${symbol}-${interval}`;
-    if (sessionStorage.getItem(queryName)) {
-      return JSON.parse(sessionStorage.getItem(queryName));
+    let queryName;
+    if (useCaching) {
+      queryName = `${symbol}-${interval}`;
+      if (sessionStorage.getItem(queryName)) {
+        return JSON.parse(sessionStorage.getItem(queryName));
+      }
     }
     switch (interval) {
     case IntervalSelections.Intraday:
@@ -55,7 +58,9 @@ const StockData = {
       break;
     }
     const finalResult = alpha.util.polish(result);
-    sessionStorage.setItem(queryName, JSON.stringify(finalResult));
+    if (useCaching) {
+      sessionStorage.setItem(queryName, JSON.stringify(finalResult));
+    }
     return finalResult;
   },
   async getWeekly(symbol) {

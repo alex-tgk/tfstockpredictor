@@ -5,10 +5,11 @@ import moment from 'moment';
 export default async function GetSymbolData({
   symbols,
   interval = IntervalSelections.Intraday,
+  useCaching = false,
 }) {
   const stack = [];
   const pushSymbolToStack = async (symbol) => {
-    const data = await StockData.getTimeSeries(symbol, interval);
+    const data = await StockData.getTimeSeries(symbol, interval, useCaching);
     const dataKeys = Object.keys(data.data);
     const values = dataKeys
       .map((key) => {
