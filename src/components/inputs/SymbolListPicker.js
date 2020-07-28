@@ -1,6 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Grid from '@material-ui/core/Grid';
 import AutoCompleteSymbolPicker from './AutoCompleteSymbolPicker';
+
+export function useSymbolListPicker(selectedStock, selectedStocks, setSelectedStocks) {
+  useEffect(() => {
+    if (!selectedStock) {
+      return;
+    }
+    if (!selectedStocks.includes(selectedStock.value)) {
+      setSelectedStocks([...selectedStocks, selectedStock.value]);
+    }
+    return () => {
+    };
+  }, [selectedStock, selectedStocks]);
+}
 
 export default function SymbolListPicker({
   value,
@@ -28,6 +41,7 @@ export default function SymbolListPicker({
       >
         {!!symbolList && symbolList.map(token)}
       </Grid>
+
     </>
   );
 }

@@ -9,7 +9,11 @@ export default async function GetSymbolData({
 }) {
   const stack = [];
   const pushSymbolToStack = async (symbol) => {
-    const data = await StockData.getTimeSeries(symbol, interval, useCaching);
+    const data = await StockData.getTimeSeries({
+      interval,
+      symbol,
+      useCaching,
+    });
     const dataKeys = Object.keys(data.data);
     const values = dataKeys
       .map((key) => {
@@ -27,3 +31,4 @@ export default async function GetSymbolData({
   );
   return stack;
 }
+

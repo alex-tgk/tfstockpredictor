@@ -1,6 +1,8 @@
 
-export default class IntervalSelections {
-  static Intraday = 'Intraday';
-  static Daily = 'Daily';
-  static Weekly = 'Weekly';
-}
+const IntervalSelections  = {
+  Daily: 'Daily',
+  Intraday: 'Intraday',
+  Weekly: 'Weekly',
+};
+
+export default IntervalSelections;

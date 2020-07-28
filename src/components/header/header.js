@@ -42,8 +42,21 @@ export default function Header({ ...props }) {
             variant={'contained'}
             color={'primary'}
             onClick={() => state.setPage(Pages.Training)}
+            style={{
+              marginRight: '15px',
+            }}
           >
             Training
+          </Button>
+          <Button
+            variant={'contained'}
+            color={'primary'}
+            onClick={() => state.setPage(Pages.Data)}
+            style={{
+              marginRight: '15px',
+            }}
+          >
+            Data
           </Button>
         </ButtonContainer>
       </Toolbar>

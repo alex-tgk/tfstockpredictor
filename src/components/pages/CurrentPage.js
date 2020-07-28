@@ -4,10 +4,12 @@ import TrainingPage from './TrainingPage';
 import { Pages } from '../../models/CreateGlobalStore';
 import { useStoreContext } from '../../contexts/StoreProvider/useStoreContext';
 import { useObserver } from 'mobx-react-lite';
+import DataPage from './DataPage';
 
 const PageComponents = {
   [Pages.Home]: <MainPage />,
   [Pages.Training]: <TrainingPage />,
+  [Pages.Data]: <DataPage />,
 };
 
 const PageComponent = ({ currentPage }) => {

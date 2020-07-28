@@ -2,13 +2,13 @@ import FinnHub from './FinnHub';
 import moment from 'moment';
 import alphavantage from 'alphavantage';
 import IntervalSelections from '../models/IntervalSelections';
+import StorageManager from './StorageManager';
 
 const alpha = alphavantage({
   key: process.env.alphaVantageApiKey,
 });
 
 const StockData = {
-
   getCandleData({
     symbol,
     resolution = 1,
@@ -36,31 +36,37 @@ const StockData = {
   async getSymbols(keywords) {
     return alpha.util.polish(await alpha.data.search(keywords));
   },
-  async getTimeSeries(symbol, interval, useCaching = false) {
+  async getTimeSeries({
+    symbol,
+    interval,
+    useCaching = false,
+    dataLength = 'compact',
+    dataFormat = 'json',
+  }) {
     let result;
-    let queryName;
-    if (useCaching) {
-      queryName = `${symbol}-${interval}`;
-      if (sessionStorage.getItem(queryName)) {
-        return JSON.parse(sessionStorage.getItem(queryName));
-      }
+    if (useCaching && interval === IntervalSelections.Intraday) {
+      const { Item } = await StorageManager.getSymbolTimeSeries({
+        symbol,
+      });
+      result = {
+        data: Item.priceHistory,
+      };
+      console.log(`Querying ${symbol}`);
+      return result;
     }
     switch (interval) {
     case IntervalSelections.Intraday:
-      result = await alpha.data.intraday(symbol, 'compact', 'json', '1min');
+      result = await alpha.data.intraday(symbol, dataLength, dataFormat, '1min');
       break;
     case IntervalSelections.Daily:
-      result = await alpha.data.daily(symbol, 'compact', 'json');
+      result = await alpha.data.daily(symbol, dataLength, dataFormat);
       break;
     case IntervalSelections.Weekly:
     default:
-      result = await alpha.data.weekly(symbol, 'json');
+      result = await alpha.data.weekly(symbol, dataFormat);
       break;
     }
     const finalResult = alpha.util.polish(result);
-    if (useCaching) {
-      sessionStorage.setItem(queryName, JSON.stringify(finalResult));
-    }
     return finalResult;
   },
   async getWeekly(symbol) {

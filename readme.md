@@ -9,6 +9,14 @@ Navigate to the project directory and run
 npm install
 ```
 
+You'll want to place a .env file in the base directory with the following keys:
+```shell script
+alphaVantageApiKey=
+AWS_SECRET_ACCESS_KEY=
+AWS_ACCESS_KEY_ID=
+```
+
+
 Once this finishes running, you should be good to go!
 
 ## Usage

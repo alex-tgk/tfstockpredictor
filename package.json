@@ -23,6 +23,7 @@
     "@tensorflow/tfjs-vis": "^1.4.3",
     "alphavantage": "^2.0.1",
     "apexcharts": "^3.19.3",
+    "aws-sdk": "^2.721.0",
     "babel-eslint": "^10.1.0",
     "babel-runtime": "^6.26.0",
     "chart.js": "^2.9.3",

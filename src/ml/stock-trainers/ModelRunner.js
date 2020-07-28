@@ -1,4 +1,5 @@
 import Genesis from './Genesis';
+import Exodus from './Exodus';
 
 export const StockTrainingModels = {
   Exodus: 'Exodus',
@@ -17,6 +18,13 @@ export default async function RunStockModelTrainer({
   switch (model) {
   case StockTrainingModels.Genesis:
     return Genesis({
+      interval,
+      iterations,
+      logFn,
+      symbols: symbolList,
+    });
+  case StockTrainingModels.Exodus:
+    return Exodus({
       interval,
       iterations,
       logFn,

@@ -4,6 +4,7 @@ import { ColorPallets, Pallets } from './ColorPalletes';
 export class Pages {
   static Home = 'Home';
   static Training = 'Training';
+  static Data = 'Data';
 }
 
 export default function CreateGlobalStore() {

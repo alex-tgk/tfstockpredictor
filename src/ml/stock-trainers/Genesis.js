@@ -3,8 +3,9 @@ import * as tfvis from '@tensorflow/tfjs-vis';
 import GetSymbolData from '../utils/GetSymbolData';
 import { NormalizeData } from '../../utils/DataUtils';
 import { GetRandomSymbols } from '../../utils/StockUtils';
-import { DeNormalizeTensor } from '../utils/TensorUtils';
+import { DeNormalizeTensor, NormalizeTensor } from '../utils/TensorUtils';
 import { TrainModel } from '../ModelTools';
+import IntervalSelections from '../../models/IntervalSelections';
 
 const convertStockDataToTensor = ({
   data,
@@ -12,9 +13,17 @@ const convertStockDataToTensor = ({
   shuffle = true,
 }) => {
   return tf.tidy(() => {
+    const batchSize = data.length;
     if (shuffle) {
       tf.util.shuffle(data);
     }
+    /*
+    1 prediction
+    100 data points
+
+    inputs -> 0 to 98
+    labels -> 99
+     */
     const inputs = data.map((set) => set.slice(0, set.length - nPredictions).map((p) => p.y));
     const labels = data.map((set) => set.slice(set.length - nPredictions, set.length).map((p) => p.y));
     /*
@@ -41,16 +50,24 @@ const convertStockDataToTensor = ({
       [-.5]
     ]
     */
-    const inputTensor = tf.tensor(inputs, [data.length, inputs[0].length]);
-    const labelTensor = tf.tensor(labels, [data.length]);
+    const inputTensor = tf.tensor(inputs, [batchSize, inputs[0].length]);
+    const labelTensor = tf.tensor(labels, [batchSize]);
 
     const inputMax = inputTensor.max();
     const inputMin = inputTensor.min();
     const labelMax = labelTensor.max();
     const labelMin = labelTensor.min();
 
-    const normalizedInputs = inputTensor.sub(inputMin).div(inputMax.sub(inputMin));
-    const normalizedLabels = labelTensor.sub(labelMin).div(labelMax.sub(labelMin));
+    const normalizedInputs = NormalizeTensor({
+      max: inputMax,
+      min: inputMin,
+      tensor: inputTensor,
+    });
+    const normalizedLabels = NormalizeTensor({
+      max: labelMax,
+      min: labelMin,
+      tensor: labelTensor,
+    });
 
     return {
       inputMax,
@@ -63,24 +80,34 @@ const convertStockDataToTensor = ({
   });
 };
 
-function testModel(model, rawInputData, tensorInputData, symbolNames) {
+async function testModel({
+  model,
+  rawInput,
+  tensorInput,
+  symbolNames,
+}) {
   // noinspection DuplicatedCode
   const {
     inputMin, inputMax, labelMin, labelMax, inputs,
-  } = tensorInputData;
+  } = tensorInput;
   /**
    * Make Predictions
    */
-  const modelPredictions = tf.tidy(() => {
+  const { results, normalizedResults } = tf.tidy(() => {
     const normalizedPredictions = model.predict(inputs);
-    console.log({
-      labelMax,
-      labelMin,
-    });
-    return DeNormalizeTensor(normalizedPredictions, labelMax, labelMin).dataSync();
+    return {
+      normalizedResults: normalizedPredictions.dataSync(),
+      results: DeNormalizeTensor({
+        max: labelMax,
+        min: labelMin,
+        tensor: normalizedPredictions,
+      }).dataSync(),
+    };
   });
-  const originalValues = rawInputData.map((set) => set[set.length - 1].y);
-  const predictionValues = Array.from(modelPredictions).map((val) => val);
+  const normalizedRawInput = rawInput.map((set) => NormalizeData(set));
+  const normalizedExpectedResults = normalizedRawInput.map((set) => set[set.length - 1].y);
+  const originalValues = rawInput.map((set) => set[set.length - 1].y);
+  const predictionValues = Array.from(results).map((val) => val);
   /**
    * Render Table
    */
@@ -96,6 +123,33 @@ function testModel(model, rawInputData, tensorInputData, symbolNames) {
     headers: ['Symbol', 'Original', 'Predicted'],
     values: tableValues,
   });
+
+  /**
+   * Render Scatterplot
+   */
+  const scatterPlotData = normalizedExpectedResults.map(
+    (val, index) => ({
+      x: val,
+      y: normalizedResults[index],
+    })
+  );
+  console.log({
+    scatterPlotData,
+  });
+  await tfvis.render.scatterplot(
+    {
+      name: 'Predictions vs Results',
+    },
+    {
+      values: scatterPlotData,
+    },
+    {
+      height: 300,
+      xLabel: 'Predicted Price',
+      yLabel: 'Actual Price',
+      zoomToFit: true,
+    }
+  );
 }
 
 function GenerateModel({
@@ -133,7 +187,11 @@ function GenerateModel({
 }
 
 export default async function Genesis({
-  symbols, iterations, logFn, interval, nPredictions = 1,
+  symbols,
+  iterations,
+  logFn,
+  interval = IntervalSelections.Intraday,
+  nPredictions = 1,
 }) {
   logFn('Grabbing symbol data...');
   const symbolData = await GetSymbolData({
@@ -141,7 +199,7 @@ export default async function Genesis({
     symbols,
     useCaching: true,
   });
-  const normalizedSymbolData = symbolData.map((data) => NormalizeData(data));
+  /*const normalizedSymbolData = symbolData.map((data) => NormalizeData(data));
   await tfvis.render.linechart(
     {
       name: 'Share Price',
@@ -155,13 +213,18 @@ export default async function Genesis({
       yLabel: 'Share Price',
       zoomToFit: true,
     }
-  );
+  );*/
+  /**
+   * Create Tensor
+   */
   const tensorData = convertStockDataToTensor({
     data: symbolData,
     nPredictions,
   });
   const { inputs, labels } = tensorData;
-  console.log(symbolData[0].length - nPredictions);
+  /**
+   * Create Model
+   */
   const model = GenerateModel({
     inputShape: [symbolData[0].length - nPredictions],
     logFn,
@@ -170,23 +233,36 @@ export default async function Genesis({
     name: 'Model Summary',
   }, model);
   logFn('Training model...');
-  // Train the model
+  /**
+   * Training Phase
+   */
   await TrainModel(model, inputs, labels, iterations);
   logFn('Model is trained.');
   /**
    * Testing Phase
    */
   logFn('Grabbing test symbol data...');
-  const testSymbols = GetRandomSymbols(symbols.length);
+  const testSymbols = GetRandomSymbols(symbols.length, symbols);
   const testSymbolData = await GetSymbolData({
     interval,
     symbols: testSymbols,
+    useCaching: true,
   });
   const testSymbolTensors = convertStockDataToTensor({
     data: testSymbolData,
     shuffle: false,
   });
   logFn('Testing model against sample data...');
-  testModel(model, testSymbolData, testSymbolTensors, testSymbols);
+  await testModel({
+    model,
+    rawInput: testSymbolData,
+    symbolNames: testSymbols,
+    tensorInput: testSymbolTensors,
+  });
   logFn('All testing complete!');
+  const surface = {
+    name: 'Table',
+    tab: 'Charts',
+  };
+  await tfvis.show.layer(surface, model.getLayer(undefined, 1));
 }

@@ -21,7 +21,7 @@ export default function StockChart({ ticker, interval }) {
   if (currentSymbol.current !== ticker.value || currentInterval.current !== interval) {
     currentSymbol.current = ticker.value;
     currentInterval.current = interval;
-    StockData.getTimeSeries(ticker.value, interval).then(
+    StockData.getTimeSeries({symbol: ticker.value, interval: interval}).then(
       (result) => {
         setData(result);
       }

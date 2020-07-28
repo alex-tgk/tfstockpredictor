@@ -12,10 +12,12 @@ import Dropdown from '../inputs/Dropdown';
 import * as tfvis from '@tensorflow/tfjs-vis';
 import Slider from '@material-ui/core/Slider';
 import Typography from '@material-ui/core/Typography';
+import IntervalSelections from '../../models/IntervalSelections';
 
 export default function TrainingPage() {
   const [selectedModel, setSelectedModel] = useState();
   const [selectedStock, setSelectedStock] = useState();
+  const [selectedInterval, setSelectedInterval] = useState(IntervalSelections.Intraday);
   const [batchSize, setBatchSize] = useState(5);
   const [iterations, setIterations] = useState(50);
   const [selectedStocks, setSelectedStocks] = useState([]);
@@ -41,6 +43,7 @@ export default function TrainingPage() {
     setLoading(true);
     try {
       RunStockModelTrainer({
+        interval: selectedInterval,
         iterations,
         logFn: updateLog,
         model: StockTrainingModels.Genesis,
@@ -62,13 +65,18 @@ export default function TrainingPage() {
   const randomizedFill = () => {
     const remainingDataItems = IterableRange(batchSize - selectedStocks.length);
     const stack = [];
-    remainingDataItems.map((x) => stack.push(GetRandomSymbol()));
+    remainingDataItems.map((x) => stack.push(GetRandomSymbol(selectedStocks)));
     setSelectedStocks([...selectedStocks, ...stack]);
   };
   const trainingModels = Object.keys(StockTrainingModels).map((key) => ({
     label: StockTrainingModels[key],
     value: StockTrainingModels[key],
   }));
+  const intervalOptions = Object.keys(IntervalSelections).map((key) => ({
+    label: IntervalSelections[key],
+    value: IntervalSelections[key],
+  }));
+
   return (
     <Grid
       container
@@ -84,6 +92,18 @@ export default function TrainingPage() {
           value={selectedModel}
           setValue={(e) => setSelectedModel(e.target.value)}
           items={trainingModels}
+        />
+      </Grid>
+      <Grid
+        item
+        xs={12}
+      >
+        <Dropdown
+          id={'model-dropdown'}
+          label={'Interval'}
+          value={selectedInterval}
+          setValue={(e) => setSelectedInterval(e.target.value)}
+          items={intervalOptions}
         />
       </Grid>
       <SymbolListPicker
@@ -111,7 +131,7 @@ export default function TrainingPage() {
           step={5}
           marks
           min={5}
-          max={300}
+          max={450}
           value={batchSize}
           onChange={(e, value) => setBatchSize(value)}
           style={{
@@ -131,7 +151,7 @@ export default function TrainingPage() {
           step={5}
           marks
           min={5}
-          max={300}
+          max={450}
           value={iterations}
           onChange={(e, value) => setIterations(value)}
           style={{
