@@ -5,7 +5,7 @@ import { NormalizeData } from '../../utils/DataUtils';
 import { GetRandomSymbols } from '../../utils/StockUtils';
 import { DeNormalizeTensor, NormalizeTensor } from '../utils/TensorUtils';
 import { TrainModel } from '../ModelTools';
-import IntervalSelections from '../../models/IntervalSelections';
+import TimeSeriesIntervals from '../../models/TimeSeriesIntervals.ts';
 
 const convertStockDataToTensor = ({
   data,
@@ -190,7 +190,7 @@ export default async function Genesis({
   symbols,
   iterations,
   logFn,
-  interval = IntervalSelections.Intraday,
+  interval = TimeSeriesIntervals.Intraday,
   nPredictions = 1,
 }) {
   logFn('Grabbing symbol data...');

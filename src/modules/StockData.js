@@ -1,7 +1,7 @@
 import FinnHub from './FinnHub';
 import moment from 'moment';
 import alphavantage from 'alphavantage';
-import IntervalSelections from '../models/IntervalSelections';
+import TimeSeriesIntervals from '../models/TimeSeriesIntervals.ts';
 import StorageManager from './StorageManager';
 
 const alpha = alphavantage({
@@ -44,7 +44,7 @@ const StockData = {
     dataFormat = 'json',
   }) {
     let result;
-    if (useCaching && interval === IntervalSelections.Intraday) {
+    if (useCaching && interval === TimeSeriesIntervals.Intraday) {
       const { Item } = await StorageManager.getSymbolTimeSeries({
         symbol,
       });
@@ -55,13 +55,13 @@ const StockData = {
       return result;
     }
     switch (interval) {
-    case IntervalSelections.Intraday:
+    case TimeSeriesIntervals.Intraday:
       result = await alpha.data.intraday(symbol, dataLength, dataFormat, '1min');
       break;
-    case IntervalSelections.Daily:
+    case TimeSeriesIntervals.Daily:
       result = await alpha.data.daily(symbol, dataLength, dataFormat);
       break;
-    case IntervalSelections.Weekly:
+    case TimeSeriesIntervals.Weekly:
     default:
       result = await alpha.data.weekly(symbol, dataFormat);
       break;

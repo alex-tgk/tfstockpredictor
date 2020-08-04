@@ -5,11 +5,11 @@ export class ColorPallets {
 export const Pallets = {
   [ColorPallets.CoolPurple]:
     [
-      '#63A19E',
-      '#5C8D86',
-      '#73586C',
-      '#66327A',
-      '#24053C',
+      '#02C39A',
+      '#00A896',
+      '#028090',
+      '#00A896',
+      '#028090',
     ],
 };
 

@@ -1,5 +1,5 @@
 const SymbolList = [
-  {
+  /*{
     'Name': '3M Company',
     'Symbol': 'MMM',
   },
@@ -258,7 +258,7 @@ const SymbolList = [
   {
     'Name': 'Becton Dickinson',
     'Symbol': 'BDX',
-  },
+  },*/
   {
     'Name': 'Berkshire Hathaway',
     'Symbol': 'BRK.B',
@@ -2021,5 +2021,4 @@ const SymbolList = [
   },
 ];
 
-export default SymbolList;
-
+module.exports = SymbolList;

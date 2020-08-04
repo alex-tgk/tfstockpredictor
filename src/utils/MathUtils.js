@@ -10,14 +10,24 @@ export function RandomInt(max) {
 
 /**
  * Normalizes a given point p based on {min} and {max}.
- * @param p
- * @param min
- * @param max
+ * @param {number} p
+ * @param {number} min
+ * @param {number} max
  * @returns {number}
- * @constructor
  */
 export function Normalize(p, min, max) {
   return (p - min) / (max - min);
+}
+
+/**
+ * De-normalizes a given point p based on {min} and {max}.
+ * @param {number} p
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+export function DeNormalize(p, min, max) {
+  return p * (max - min) + min;
 }
 
 /**
@@ -39,3 +49,4 @@ export function GetMinMax(series) {
     min,
   };
 }
+

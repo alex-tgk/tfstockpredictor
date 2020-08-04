@@ -34,6 +34,7 @@ export function GeneralizeDataSet(xSeries, ySeries) {
  * Returns an array for the dimensional values in given data series.
  * {x,y0,y1} would return {1,2}
  * @param dataSeries
+ * @param subDimensions
  * @returns {Array}
  */
 export function GetDims(dataSeries, subDimensions = 1) {

@@ -1,10 +1,10 @@
 import StockData from '../../modules/StockData';
-import IntervalSelections from '../../models/IntervalSelections';
+import TimeSeriesIntervals from '../../models/TimeSeriesIntervals.ts';
 import moment from 'moment';
 
 export default async function GetSymbolData({
   symbols,
-  interval = IntervalSelections.Intraday,
+  interval = TimeSeriesIntervals.Intraday,
   useCaching = false,
 }) {
   const stack = [];

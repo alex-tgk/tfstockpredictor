@@ -1,4 +1,4 @@
-import IntervalSelections from './IntervalSelections';
+import TimeSeriesIntervals from '../models/TimeSeriesIntervals.ts';
 import { ColorPallets, Pallets } from './ColorPalletes';
 
 export class Pages {
@@ -15,7 +15,7 @@ export default function CreateGlobalStore() {
       name: 'AAPL',
       value: 'AAPL',
     },
-    intervalSetting: IntervalSelections.Intraday,
+    intervalSetting: TimeSeriesIntervals.Intraday,
     setPage(page) {
       this.currentPage = page;
       sessionStorage.setItem('currentPage', page);

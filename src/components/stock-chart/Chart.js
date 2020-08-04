@@ -33,13 +33,28 @@ export default function Chart({
           top: 5,
         }}
       >
-        <XAxis dataKey="x"  />
+        <XAxis
+          dataKey="x"
+          tick={{
+            fill: '#fafafa',
+          }}
+        />
         <YAxis
           type="number"
           domain={[min, max]}
+          tick={{
+            fill: '#fafafa',
+          }}
         />
-        <CartesianGrid strokeDasharray="3 3" />
-        <Tooltip />
+        <CartesianGrid
+          stroke={'#5E6472'}
+          strokeDasharray="3 3"
+        />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: '#242423',
+          }}
+        />
         <Legend />
         {seriesCount.map((index) =>
           (

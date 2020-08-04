@@ -9,7 +9,7 @@ import Button from '@material-ui/core/Button';
 import { IterableRange } from '../../utils/MathUtils';
 import { GetRandomSymbol } from '../../utils/StockUtils';
 import StorageManager from '../../modules/StorageManager';
-import IntervalSelections from '../../models/IntervalSelections';
+import TimeSeriesIntervals from '../../models/TimeSeriesIntervals.ts';
 import Dropdown from '../inputs/Dropdown';
 import Typography from '@material-ui/core/Typography';
 import SymbolList from '../../../data/SymbolList';
@@ -20,7 +20,7 @@ export default function DataPage() {
   const store = useStoreContext();
   const [selectedStock, setSelectedStock] = useState();
   const [selectedStocks, setSelectedStocks] = useState([]);
-  const [selectedInterval, setSelectedInterval] = useState(IntervalSelections.Intraday);
+  const [selectedInterval, setSelectedInterval] = useState(TimeSeriesIntervals.Intraday);
   const [loading, setLoading] = useState(false);
   const [log, setLog] = useState([]);
   useSymbolListPicker(selectedStock, selectedStocks, setSelectedStocks);
@@ -95,9 +95,9 @@ export default function DataPage() {
     }
     setLoading(false);
   };
-  const intervalOptions = Object.keys(IntervalSelections).map((key) => ({
-    label: IntervalSelections[key],
-    value: IntervalSelections[key],
+  const intervalOptions = Object.keys(TimeSeriesIntervals).map((key) => ({
+    label: TimeSeriesIntervals[key],
+    value: TimeSeriesIntervals[key],
   }));
   return useObserver(() => (
     <>

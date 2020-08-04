@@ -6,7 +6,7 @@ import Grid from '@material-ui/core/Grid';
 import { useObserver } from 'mobx-react-lite';
 import Typography from '@material-ui/core/Typography';
 import Chart from './Chart';
-import IntervalSelections from '../../models/IntervalSelections';
+import TimeSeriesIntervals from '../../models/TimeSeriesIntervals.ts';
 import moment from 'moment';
 
 export default function StockChart({ ticker, interval }) {
@@ -14,14 +14,17 @@ export default function StockChart({ ticker, interval }) {
   const currentSymbol = useRef();
   const currentInterval = useRef();
   const timeFormats = {
-    [IntervalSelections.Intraday]: 'H:mm',
-    [IntervalSelections.Daily]: 'MMM DD',
-    [IntervalSelections.Weekly]: 'MMM DD YY',
+    [TimeSeriesIntervals.Intraday]: 'H:mm',
+    [TimeSeriesIntervals.Daily]: 'MMM DD',
+    [TimeSeriesIntervals.Weekly]: 'MMM DD YY',
   };
   if (currentSymbol.current !== ticker.value || currentInterval.current !== interval) {
     currentSymbol.current = ticker.value;
     currentInterval.current = interval;
-    StockData.getTimeSeries({symbol: ticker.value, interval: interval}).then(
+    StockData.getTimeSeries({
+      interval,
+      symbol: ticker.value,
+    }).then(
       (result) => {
         setData(result);
       }

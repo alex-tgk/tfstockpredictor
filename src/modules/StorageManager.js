@@ -1,5 +1,5 @@
 import AWS from 'aws-sdk';
-import IntervalSelections from '../models/IntervalSelections';
+import TimeSeriesIntervals from '../models/TimeSeriesIntervals.ts';
 import StockData from './StockData';
 
 AWS.config.update({
@@ -33,14 +33,14 @@ export default {
     };
     return this.addEntry(params);
   },
-  async batchGetSymbolTimeSeries({ symbolList, interval = IntervalSelections.Intraday }) {
+  async batchGetSymbolTimeSeries({ symbolList, interval = TimeSeriesIntervals.Intraday }) {
     return await Promise.all(symbolList.map((symbol) => this.getSymbolTimeSeries({
       interval,
       symbol,
     })));
   },
-  async batchUploadSymbolData({ symbolList, interval = IntervalSelections.Intraday }) {
-    if (interval !== IntervalSelections.Intraday) {
+  async batchUploadSymbolData({ symbolList, interval = TimeSeriesIntervals.Intraday }) {
+    if (interval !== TimeSeriesIntervals.Intraday) {
       console.error('Only intraday intervals are supported for now.');
     }
     const symbolData = await Promise.all(
@@ -70,9 +70,9 @@ export default {
     };
     return docClient.get(params).promise();
   },
-  async getSymbolTimeSeries({ symbol: Symbol, interval = IntervalSelections.Intraday }) {
+  async getSymbolTimeSeries({ symbol: Symbol, interval = TimeSeriesIntervals.Intraday }) {
     const intervalTables = {
-      [IntervalSelections.Intraday]: Tables.IntradailySymbolHistoryTable,
+      [TimeSeriesIntervals.Intraday]: Tables.IntradailySymbolHistoryTable,
     };
     return this.getEntry({
       Key: {
@@ -81,8 +81,8 @@ export default {
       TableName: intervalTables[interval],
     });
   },
-  async uploadSymbolData({ symbol, interval = IntervalSelections.Intraday }) {
-    if (interval !== IntervalSelections.Intraday) {
+  async uploadSymbolData({ symbol, interval = TimeSeriesIntervals.Intraday }) {
+    if (interval !== TimeSeriesIntervals.Intraday) {
       console.error('Only intraday intervals are supported for now.');
     }
     const symbolData = await StockData.getTimeSeries({

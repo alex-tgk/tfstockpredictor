@@ -8,7 +8,7 @@ import Grid from '@material-ui/core/Grid';
 import FormControl from '@material-ui/core/FormControl';
 import InputLabel from '@material-ui/core/InputLabel';
 import Select from '@material-ui/core/Select';
-import IntervalSelections from '../../models/IntervalSelections';
+import TimeSeriesIntervals from '../../models/TimeSeriesIntervals.ts';
 
 export default function TickerLookup({
   className,
@@ -51,9 +51,9 @@ export default function TickerLookup({
                 name: 'interval',
               }}
             >
-              <option value={IntervalSelections.Intraday}>Intraday</option>
-              <option value={IntervalSelections.Daily}>Daily</option>
-              <option value={IntervalSelections.Weekly}>Weekly</option>
+              <option value={TimeSeriesIntervals.Intraday}>Intraday</option>
+              <option value={TimeSeriesIntervals.Daily}>Daily</option>
+              <option value={TimeSeriesIntervals.Weekly}>Weekly</option>
             </Select>
           </FormControl>
         </Grid>

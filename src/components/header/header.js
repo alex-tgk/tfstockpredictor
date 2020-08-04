@@ -5,7 +5,7 @@ import Typography from '@material-ui/core/Typography';
 import Grid from '@material-ui/core/Grid';
 import Button from '@material-ui/core/Button';
 import { useStoreContext } from '../../contexts/StoreProvider/useStoreContext';
-import { Pages } from '../../models/CreateGlobalStore';
+import { Pages } from '../../modules/CreateGlobalStore';
 import styled from 'styled-components';
 
 export default function Header({ ...props }) {
@@ -26,7 +26,7 @@ export default function Header({ ...props }) {
               marginRight: '15px',
             }}
           >
-            Stonks
+            TensorFlow Stock Trainer
           </Typography>
           <Button
             variant={'contained'}

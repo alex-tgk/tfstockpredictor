@@ -1,10 +1,10 @@
 import React from 'react';
 import MainPage from './MainPage';
-import TrainingPage from './TrainingPage';
-import { Pages } from '../../models/CreateGlobalStore';
+import { Pages } from '../../modules/CreateGlobalStore';
 import { useStoreContext } from '../../contexts/StoreProvider/useStoreContext';
 import { useObserver } from 'mobx-react-lite';
 import DataPage from './DataPage';
+import TrainingPage from './TrainingPage';
 
 const PageComponents = {
   [Pages.Home]: <MainPage />,

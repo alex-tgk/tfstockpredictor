@@ -17,8 +17,10 @@ module.exports = () => {
     module: {
       rules: [
         {
-          test: /\.(js)$/,
-          use: 'babel-loader',
+          exclude: /node_modules/,
+          loader: 'babel-loader',
+          // Include ts, tsx, js, and jsx files.
+          test: /\.(ts|js)x?$/,
         },
         {
           test: /\.css$/,
@@ -36,6 +38,8 @@ module.exports = () => {
       }),
       new webpack.DefinePlugin(envKeys),
     ],
-
+    resolve: {
+      extensions: ['.css', '.webpack.js', '.web.js', '.ts', '.tsx', '.js'],
+    },
   };
 };
