@@ -1,35 +1,35 @@
 import DataSeries from './DataSeries';
-import SeriesAnalytics from './SeriesAnalytics';
+import Analyzer from './Analyzer';
 import { ITimeSeries } from './ITimeSeries';
 
 export default class TimeSeries<T> implements ITimeSeries<T> {
   public dataSeries: DataSeries<T>;
-  public analytics: SeriesAnalytics<T>;
+  public analytics: Analyzer<T>;
   private _normalized?: DataSeries<T>;
-  constructor(dataSeries: DataSeries<T>, analytics?: SeriesAnalytics<T>) {
+  constructor(dataSeries: DataSeries<T>, analytics?: Analyzer<T>) {
     this.dataSeries = dataSeries;
-    this.analytics = analytics ?? new SeriesAnalytics(dataSeries);
+    this.analytics = analytics ?? new Analyzer(dataSeries);
   }
 
-  get length(): number {
+  public get length(): number {
     return this.dataSeries.data.length;
   }
 
-  get normalized(): DataSeries<T> {
+  public get normalized(): DataSeries<T> {
     return this._normalized ?? this.normalize();
   }
 
-  async normalizeAsync(): Promise<void> {
-    const data = this.normalizedDataSeries();
+  public async normalizeAsync(): Promise<void> {
+    const data = this.getNormalizedDataSeries();
     this._normalized = new DataSeries<T>(data);
   }
 
-  normalize(): DataSeries<T> {
-    const data = this.normalizedDataSeries();
+  public normalize(): DataSeries<T> {
+    const data = this.getNormalizedDataSeries();
     return new DataSeries<T>(data);
   }
 
-  normalizedDataSeries(): T[] {
+  private getNormalizedDataSeries(): T[] {
     return this.dataSeries.data.map(
       (tick: T) => {
         return this.analytics.normalize(tick);

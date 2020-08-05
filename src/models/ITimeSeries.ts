@@ -1,14 +1,9 @@
 import DataSeries from './DataSeries';
-import SeriesAnalytics from './SeriesAnalytics';
+import Analyzer from './Analyzer';
 
 export interface ITimeSeries<T> {
     dataSeries: DataSeries<T>;
-    analytics: SeriesAnalytics<T>;
+    analytics: Analyzer<T>;
     readonly normalized: DataSeries<T>;
-
     normalizeAsync(): Promise<void>;
-
-    normalize(): DataSeries<T>;
-
-    normalizedDataSeries(): any;
 }

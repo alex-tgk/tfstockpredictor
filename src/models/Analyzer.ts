@@ -16,7 +16,7 @@ const defaultNormalizerOptions: ISeriesAnalyticsNormalizationOptions = {
   absoluteVolumeMin: true,
 };
 
-class SeriesAnalytics<T> {
+class Analyzer<T> {
   private readonly priceNormalizer: Normalizer;
   private readonly normalizers: Record<any, INormalizer>;
   private dataSeries: DataSeries<T>;
@@ -30,10 +30,10 @@ class SeriesAnalytics<T> {
       this.normalizers[key] = this.chooseNormalizer(key);
     }
   }
-  normalize(vector: T): T {
+  public normalize(vector: T): T {
     return ProjectFn(vector, (key, value) => this.normalizeEntry(key, value)) as T;
   }
-  deNormalize(vector: T): T {
+  public deNormalize(vector: T): T {
     return ProjectFn(vector, (key, value) => this.deNormalizeEntry(key, value)) as T;
   }
   private normalizeEntry<K extends keyof T, T>(key: K, value: T): T {
@@ -72,4 +72,4 @@ class SeriesAnalytics<T> {
   }
 }
 
-export default SeriesAnalytics;
+export default Analyzer;
