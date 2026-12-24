@@ -29,7 +29,7 @@
     "alphavantage": "^2.0.1",
     "awesome-typescript-loader": "^5.2.1",
     "aws-sdk": "^2.721.0",
-    "axios": "^0.19.2",
+    "axios": "^0.36.0",
     "babel-eslint": "^10.1.0",
     "babel-runtime": "^6.26.0",
     "body-parser": "^1.19.0",
